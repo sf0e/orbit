@@ -1,0 +1,25 @@
+name="libxrender"
+version="0.9.12"
+release=1
+arch="x86_64"
+description="X Rendering Extension client library"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=("glibc" "libx11")
+makedepends=("gcc" "make" "pkgconf" "xorgproto" "libx11")
+
+source=("https://www.x.org/releases/individual/lib/libXrender-${version}.tar.xz")
+sha256sums=("b832128da48b39c8d608224481743403ad1691bf4e554e4be9c174df171d1b97")
+
+build() {
+    cd "$srcdir/libXrender-$version"
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    cd "$srcdir/libXrender-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

@@ -1,0 +1,24 @@
+name="libxcvt"
+version="0.1.3"
+release=1
+arch="x86_64"
+description="VESA CVT modeline generation library"
+license="MIT"
+upstream_url="https://gitlab.freedesktop.org/xorg/lib/libxcvt"
+
+depends=("glibc")
+makedepends=("gcc" "meson" "ninja")
+
+source=("https://www.x.org/releases/individual/lib/libxcvt-${version}.tar.xz")
+sha256sums=("a929998a8767de7dfa36d6da4751cdbeef34ed630714f2f4a767b351f2442e01")
+
+build() {
+    meson setup "$builddir/$name" "$srcdir/$name-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload
+    meson compile -C "$builddir/$name" -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

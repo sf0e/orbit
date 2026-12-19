@@ -55,19 +55,27 @@ for recipe in "$@"; do
     folder=$(basename "$(dirname "$recipe")")
     [[ $folder == "${names[0]:-}" ]] || errors+=("folder name must match package name")
 
+    local_source=$(sed -n 's/^local_source=//p' "$recipe" | head -n 1 | tr -d "\"'" || true)
     source_count=$(grep -c '^source=' "$recipe" || true)
     sum_count=$(grep -c '^sha256sums=' "$recipe" || true)
-    [[ $source_count -eq 1 ]] || errors+=("expected exactly one source= assignment (found $source_count)")
-    [[ $sum_count -eq 1 ]] || errors+=("expected exactly one sha256sums= assignment (found $sum_count)")
 
-    if [[ $source_count -eq 1 && $sum_count -eq 1 ]]; then
-        local_source=$(sed -n 's/^local_source=//p' "$recipe" | head -n 1 | tr -d "\"'" || true)
-        source_items=$(grep '^source=' "$recipe" | grep -o '"[^"]*"' | wc -l)
-        sum_items=$(grep '^sha256sums=' "$recipe" | grep -o '"[^"]*"' | wc -l)
-        if [[ $local_source == src ]]; then
+    if [[ $local_source == src ]]; then
+        [[ $source_count -le 1 ]] || errors+=("expected at most one source= assignment (found $source_count)")
+        [[ $sum_count -le 1 ]] || errors+=("expected at most one sha256sums= assignment (found $sum_count)")
+        if [[ $source_count -eq 1 ]]; then
+            source_items=$(awk '/^source=/{f=1} f{c+=gsub(/"[^"]+"/, "")} f && /\)/{print c+0; exit} END{if(!f) print 0}' "$recipe")
             [[ $source_items -eq 0 ]] || errors+=("local_source recipes must not declare remote sources")
+        fi
+        if [[ $sum_count -eq 1 ]]; then
+            sum_items=$(awk '/^sha256sums=/{f=1} f{c+=gsub(/"[^"]+"/, "")} f && /\)/{print c+0; exit} END{if(!f) print 0}' "$recipe")
             [[ $sum_items -eq 0 ]] || errors+=("local_source recipes must not declare checksums")
-        else
+        fi
+    else
+        [[ $source_count -eq 1 ]] || errors+=("expected exactly one source= assignment (found $source_count)")
+        [[ $sum_count -eq 1 ]] || errors+=("expected exactly one sha256sums= assignment (found $sum_count)")
+        if [[ $source_count -eq 1 && $sum_count -eq 1 ]]; then
+            source_items=$(awk '/^source=/{f=1} f{c+=gsub(/"[^"]+"/, "")} f && /\)/{print c+0; exit} END{if(!f) print 0}' "$recipe")
+            sum_items=$(awk '/^sha256sums=/{f=1} f{c+=gsub(/"[^"]+"/, "")} f && /\)/{print c+0; exit} END{if(!f) print 0}' "$recipe")
             [[ $source_items -gt 0 ]] || errors+=("at least one source is required")
             [[ $source_items -eq $sum_items ]] || errors+=("source and sha256sums counts differ")
         fi

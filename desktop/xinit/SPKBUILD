@@ -1,0 +1,25 @@
+name="xinit"
+version="1.4.4"
+release=1
+arch="x86_64"
+description="X.Org initialisation program"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=("glibc" "libx11")
+makedepends=("gcc" "make" "pkgconf" "xorgproto" "libx11")
+
+source=("https://www.x.org/releases/individual/app/xinit-${version}.tar.xz")
+sha256sums=("40a47c7a164c7f981ce3787b4b37f7e411fb43231dcde543d70094075dacfef9")
+
+build() {
+    cd "$srcdir/$name-$version"
+    ./configure --prefix=/usr --with-xinitdir=/etc/X11/xinit
+    make -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    cd "$srcdir/$name-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

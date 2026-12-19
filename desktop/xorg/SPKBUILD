@@ -1,0 +1,34 @@
+name="xorg"
+version="1.0"
+release=1
+arch="x86_64"
+description="X.Org display server base metapackage"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=(
+    "xorg-server"
+    "xorgproto"
+    "xkbcomp"
+    "xkeyboard-config"
+    "xinit"
+    "libx11"
+    "libxext"
+    "libxi"
+    "libxtst"
+    "libxcomposite"
+    "libxcursor"
+    "libxdamage"
+    "libxxf86vm"
+    "mesa"
+)
+makedepends=()
+local_source=src
+
+build() {
+    printf '%s\n' "xorg metapackage" > "$builddir/xorg"
+}
+
+package() {
+    install -Dm644 "$builddir/xorg" "$pkgdir/usr/share/xorg/README"
+}

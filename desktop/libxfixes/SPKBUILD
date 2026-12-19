@@ -1,0 +1,25 @@
+name="libxfixes"
+version="6.0.2"
+release=1
+arch="x86_64"
+description="X Fixes extension client library"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=("glibc" "libx11")
+makedepends=("gcc" "make" "pkgconf" "xorgproto" "libx11")
+
+source=("https://www.x.org/releases/individual/lib/libXfixes-${version}.tar.xz")
+sha256sums=("39f115d72d9c5f8111e4684164d3d68cc1fd21f9b27ff2401b08fddfc0f409ba")
+
+build() {
+    cd "$srcdir/libXfixes-$version"
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    cd "$srcdir/libXfixes-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

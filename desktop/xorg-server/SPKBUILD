@@ -1,0 +1,102 @@
+name="xorg-server"
+version="26.1.0"
+release=1
+arch="x86_64"
+description="X.Org display server"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=(
+    "glibc"
+    "dbus"
+    "libdrm"
+    "libepoxy"
+    "libfontenc"
+    "libglvnd"
+    "libpciaccess"
+    "libxau"
+    "libxcvt"
+    "libxdmcp"
+    "libxfont2"
+    "libxkbfile"
+    "libxshmfence"
+    "mesa"
+    "openssl"
+    "pixman"
+    "systemd"
+    "xkbcomp"
+    "xkeyboard-config"
+)
+makedepends=(
+    "gcc"
+    "meson"
+    "ninja"
+    "pkgconf"
+    "python"
+    "xorgproto"
+    "dbus"
+    "libdrm"
+    "libepoxy"
+    "libfontenc"
+    "libglvnd"
+    "libpciaccess"
+    "libxau"
+    "libxcvt"
+    "libxdmcp"
+    "libxfont2"
+    "libxkbfile"
+    "libxshmfence"
+    "mesa"
+    "openssl"
+    "pixman"
+    "systemd"
+)
+
+source=(
+    "https://www.x.org/releases/individual/xserver/xorg-server-${version}.tar.xz"
+    "https://www.x.org/releases/individual/lib/xtrans-1.6.0.tar.xz"
+)
+sha256sums=(
+    "c6733ccc95bef576112c8df23ad76284352e339fefbdf60758376522db835f1c"
+    "faafea166bf2451a173d9d593352940ec6404145c5d1da5c213423ce4d359e92"
+)
+
+build() {
+    cd "$srcdir/xtrans-1.6.0"
+    ./configure --prefix="$builddir/xtrans" --libdir="$builddir/xtrans/lib"
+    make -j"${JOBS:-$(nproc)}"
+    make install
+
+    export PKG_CONFIG_PATH="$builddir/xtrans/lib/pkgconfig:$builddir/xtrans/share/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+
+    meson setup "$builddir/$name" "$srcdir/$name-$version" \
+        --prefix=/usr \
+        --libdir=lib \
+        --buildtype=release \
+        --wrap-mode=nodownload \
+        -Dxorg=true \
+        -Dxephyr=false \
+        -Dxnest=false \
+        -Dxvfb=false \
+        -Dxquartz=false \
+        -Dxwin=false \
+        -Ddocs=false \
+        -Ddevel-docs=false \
+        -Dxcsecurity=false \
+        -Dxf86-input-inputtest=false \
+        -Dglamor=true \
+        -Dudev=true \
+        -Dudev_kms=true \
+        -Dsystemd_logind=true \
+        -Dsuid_wrapper=false \
+        -Dlisten_tcp=false \
+        -Dsha1=libcrypto \
+        -Dxkb_dir=/usr/share/X11/xkb \
+        -Dxkb_bin_dir=/usr/bin
+    meson compile -C "$builddir/$name" -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

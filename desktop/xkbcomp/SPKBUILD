@@ -1,0 +1,24 @@
+name="xkbcomp"
+version="1.5.0"
+release=1
+arch="x86_64"
+description="XKB keyboard description compiler"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=("glibc" "libx11" "libxkbfile")
+makedepends=("gcc" "meson" "ninja" "pkgconf" "bison" "xorgproto" "libx11" "libxkbfile")
+
+source=("https://www.x.org/releases/individual/app/xkbcomp-${version}.tar.xz")
+sha256sums=("2ac31f26600776db6d9cd79b3fcd272263faebac7eb85fb2f33c7141b8486060")
+
+build() {
+    meson setup "$builddir/$name" "$srcdir/$name-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload
+    meson compile -C "$builddir/$name" -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

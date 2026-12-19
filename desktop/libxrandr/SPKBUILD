@@ -1,0 +1,25 @@
+name="libxrandr"
+version="1.5.5"
+release=1
+arch="x86_64"
+description="X RandR extension client library"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=("glibc" "libx11" "libxext" "libxrender")
+makedepends=("gcc" "make" "pkgconf" "xorgproto" "libx11" "libxext" "libxrender")
+
+source=("https://www.x.org/releases/individual/lib/libXrandr-${version}.tar.xz")
+sha256sums=("72b922c2e765434e9e9f0960148070bd4504b288263e2868a4ccce1b7cf2767a")
+
+build() {
+    cd "$srcdir/libXrandr-$version"
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    cd "$srcdir/libXrandr-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

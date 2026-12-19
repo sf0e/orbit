@@ -1,0 +1,25 @@
+name="libxfont2"
+version="2.0.7"
+release=1
+arch="x86_64"
+description="X11 font handling library"
+license="MIT"
+upstream_url="https://www.x.org/"
+
+depends=("glibc" "freetype" "libfontenc" "zlib")
+makedepends=("gcc" "make" "pkgconf" "xorgproto" "xtrans" "libfontenc" "freetype")
+
+source=("https://www.x.org/releases/individual/lib/libXfont2-${version}.tar.xz")
+sha256sums=("8b7b82fdeba48769b69433e8e3fbb984a5f6bf368b0d5f47abeec49de3e58efb")
+
+build() {
+    cd "$srcdir/libXfont2-$version"
+    ./configure --prefix=/usr --libdir=/usr/lib --disable-static
+    make -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    cd "$srcdir/libXfont2-$version"
+    make DESTDIR="$pkgdir" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/$name/COPYING"
+}

@@ -1,0 +1,25 @@
+name="libepoxy"
+version="1.5.10"
+release=1
+arch="x86_64"
+description="OpenGL function pointer management library"
+license="MIT"
+upstream_url="https://github.com/anholt/libepoxy"
+
+depends=("glibc" "mesa" "libglvnd")
+makedepends=("gcc" "meson" "ninja" "pkgconf" "python" "mesa")
+
+source=("https://download.gnome.org/sources/libepoxy/1.5/libepoxy-${version}.tar.xz")
+sha256sums=("072cda4b59dd098bba8c2363a6247299db1fa89411dc221c8b81b8ee8192e623")
+
+build() {
+    meson setup "$builddir/$name" "$srcdir/$name-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dtests=false -Dglx=yes -Degl=yes -Dx11=true
+    meson compile -C "$builddir/$name" -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}

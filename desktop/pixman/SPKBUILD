@@ -1,0 +1,25 @@
+name="pixman"
+version="0.46.4"
+release=1
+arch="x86_64"
+description="Low-level pixel manipulation library"
+license="MIT"
+upstream_url="https://www.pixman.org/"
+
+depends=("glibc")
+makedepends=("gcc" "meson" "ninja" "pkgconf")
+
+source=("https://www.cairographics.org/releases/pixman-${version}.tar.gz")
+sha256sums=("d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c")
+
+build() {
+    meson setup "$builddir/$name" "$srcdir/$name-$version" \
+        --prefix=/usr --libdir=lib --buildtype=release --wrap-mode=nodownload \
+        -Dgtk=disabled -Dlibpng=disabled -Dtests=disabled -Ddemos=disabled
+    meson compile -C "$builddir/$name" -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install -C "$builddir/$name" --no-rebuild
+    install -Dm644 "$srcdir/$name-$version/COPYING" "$pkgdir/usr/share/licenses/$name/COPYING"
+}
