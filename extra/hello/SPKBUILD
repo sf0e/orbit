@@ -1,0 +1,26 @@
+# Example recipe. Checksum verified 2026-12-10. Independent cross build checked.
+name="hello"
+version="2.12.1"
+release=1
+arch="x86_64"
+description="GNU Hello example program"
+license="GPL-3.0-or-later"
+upstream_url="https://www.gnu.org/software/hello/"
+
+depends=("glibc")
+makedepends=("gcc" "make")
+
+source=("https://ftpmirror.gnu.org/hello/hello-${version}.tar.gz")
+sha256sums=("8d99142afd92576f30b0cd7cb42a8dc6809998bc5d607d88761f512e26c7db20")
+
+build() {
+    cd "${srcdir}/hello-${version}"
+    ./configure --prefix=/usr --disable-nls
+    make -j"${JOBS:-$(nproc)}"
+}
+
+package() {
+    cd "${srcdir}/hello-${version}"
+    make DESTDIR="${pkgdir}" install
+    install -Dm644 COPYING "$pkgdir/usr/share/licenses/hello/COPYING"
+}
